@@ -1,960 +1,1233 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WINNER LAB PRO | מועדון המלצות ספורט VIP</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Heebo for crisp Hebrew sports typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Heebo', 'sans-serif'],
-          },
-          colors: {
-            slateDark: {
-              950: '#060a12',
-              900: '#0b1220',
-              800: '#111b2e',
-              700: '#192740',
-              600: '#243554',
-            },
-            emeraldPro: '#10b981',
-            goldVip: '#f59e0b',
-            goldLight: '#fbbf24',
-          },
-        },
-      },
-    };
-  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WINNER LAB PRO | מערכת המלצות ושיטות חכמה</title>
   <style>
-    body {
-      background-color: #0b1220;
-      color: #f8fafc;
-      font-family: 'Heebo', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #0b131b;
+      --bg-elev: #121d28;
+      --card: #162330;
+      --card-hover: #1b2b3b;
+      --border: #26384a;
+      --text: #eaf1f7;
+      --muted: #93a7ba;
+      --accent: #b5ed57;
+      --accent-dark: #102116;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --radius: 14px;
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app { max-width: 1380px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; }
+    header.hero {
+      grid-column: 1 / -1;
+      background: linear-gradient(125deg, #0e2620 0%, #132534 60%, #182b3a 100%);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--accent);
+      border-radius: 18px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0b1220;
+    .brand h1 { margin: 0; font-size: 28px; letter-spacing: .5px; direction: ltr; text-align: right; color: #fff; }
+    .brand h1 span { color: var(--accent); }
+    .brand small { display: block; font-size: 13px; color: #b7ccdc; margin-top: 4px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #243554;
-      border-radius: 9999px;
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 26px; font-weight: 700; color: var(--accent); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    nav.sidebar {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-self: start;
+      position: sticky;
+      top: 14px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #10b981;
+    nav.sidebar .nav-title { font-size: 11px; color: var(--muted); font-weight: 700; padding: 6px 10px; letter-spacing: .5px; }
+    nav.sidebar button {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .glass-card {
-      background: #111b2e;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    nav.sidebar button:hover { background: var(--card); }
+    nav.sidebar button.active { background: var(--accent); color: var(--accent-dark); }
+    nav.sidebar button .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,.12); }
+    nav.sidebar button.active .badge { background: rgba(16,33,22,.16); color: var(--accent-dark); }
+
+    main.content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    section.panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      min-width: 0;
     }
-    .hero-glow {
-      box-shadow: 0 0 40px rgba(16, 185, 129, 0.14), 0 0 0 1px rgba(16, 185, 129, 0.25);
+    section.panel[hidden] { display: none !important; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+    h2 { margin: 0 0 8px; font-size: 21px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    p.lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+    button.btn, input, select, textarea {
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      background: var(--card);
+      color: var(--text);
+      min-width: 0;
     }
-    .vip-glow {
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.18), 0 0 0 1px rgba(245, 158, 11, 0.35);
+    button.btn { cursor: pointer; font-weight: 600; transition: .15s ease; }
+    button.btn:hover { background: var(--card-hover); border-color: #3a526a; }
+    button.btn.primary { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); }
+    button.btn.primary:hover { filter: brightness(.95); }
+    button.btn.warn { background: #3b2d12; color: #fcd34d; border-color: #6b4e16; }
+    button.btn.danger { background: #3a1a1d; color: #fca5a5; border-color: #6b262b; }
+    button.btn:disabled { opacity: .55; cursor: not-allowed; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); flex: 1; min-width: 150px; }
+
+    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #1f3244;
+      color: #d6e4f0;
+      border: 1px solid #304960;
     }
-    .confidence-bar {
-      background: linear-gradient(90deg, #10b981 0%, #34d399 55%, #fbbf24 100%);
+    .pill.green { background: #103320; color: #86efac; border-color: #1f5c39; }
+    .pill.amber { background: #38270d; color: #fcd34d; border-color: #6b4b15; }
+    .pill.red { background: #3a1619; color: #fca5a5; border-color: #6e262b; }
+    .pill.blue { background: #102a3c; color: #7dd3fc; border-color: #1d4c6b; }
+    .pill.lime { background: rgba(181,237,87,.14); color: var(--accent); border-color: rgba(181,237,87,.35); }
+
+    .hot-card {
+      background: linear-gradient(135deg, #162e29 0%, #152536 100%);
+      border: 1px solid rgba(181,237,87,.45);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
     }
-    .vip-blur {
-      filter: blur(7px);
-      user-select: none;
-      pointer-events: none;
-      opacity: 0.55;
-      transition: filter 0.35s ease, opacity 0.35s ease;
+    .hot-card .teams { font-size: 22px; font-weight: 800; margin: 8px 0; }
+    .match-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .vip-overlay {
-      background: linear-gradient(180deg, rgba(11, 18, 32, 0.45) 0%, rgba(11, 18, 32, 0.88) 100%);
-      backdrop-filter: blur(2px);
+    .match-card .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .match-card .teams { font-size: 17px; font-weight: 700; color: #fff; }
+    .match-card .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .odds-input { width: 88px; text-align: center; font-weight: 700; color: var(--accent) !important; background: #0f1923 !important; }
+
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; white-space: nowrap; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #0f1923; color: var(--muted); font-size: 12px; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    .empty { padding: 26px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+    .alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: #142230; color: #d6e4f0; margin: 10px 0; }
+    .alert.warn { background: #2d220e; border-color: #6b4b15; color: #fde68a; }
+    .alert.ok { background: #102a1d; border-color: #1e5638; color: #bbf7d0; }
+
+    .method-leg {
+      background: #101b25;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .odds-edit-input {
-      background: #060a12;
-      border: 1px solid #10b981;
-      color: #34d399;
-      width: 68px;
-      text-align: center;
-      border-radius: 8px;
-      padding: 2px 4px;
-      font-weight: 800;
-      outline: none;
-    }
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
-    .toast-anim {
-      animation: toastIn 0.22s ease-out forwards;
-    }
-    @keyframes toastIn {
-      from { transform: translate(-50%, 16px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
+    .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .sim-box { background: #101b25; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .sim-box .big { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; padding: 10px; }
+      nav.sidebar { position: static; flex-direction: row; overflow-x: auto; padding: 8px; }
+      nav.sidebar .nav-title { display: none; }
+      nav.sidebar button { white-space: nowrap; width: auto; flex: 0 0 auto; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .sim-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .method-leg { grid-template-columns: 1fr auto; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-12">
-
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-50 bg-slateDark-950/95 backdrop-blur-md border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 space-y-3">
-      <!-- Row 1: Brand + Live Pill + Mode Switch -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emeraldPro to-goldVip flex items-center justify-center shadow-lg shrink-0">
-              <svg class="w-5 h-5 text-slateDark-950" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2 leading-none">
-                WINNER LAB <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-goldVip to-goldLight text-slateDark-950 tracking-wider">PRO</span>
-              </h1>
-              <div class="flex items-center gap-2 mt-1">
-                <span id="liveDot" class="inline-block w-2 h-2 rounded-full bg-emeraldPro animate-pulse"></span>
-                <span id="statusPill" class="text-[11px] font-semibold text-slate-300">מאתחל נתונים...</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Refresh button visible on mobile next to brand -->
-          <button id="refreshBtnMobile" class="sm:hidden p-2 rounded-lg bg-slateDark-800 border border-white/10 text-emeraldPro" aria-label="רענן נתונים">
-            <svg class="w-4 h-4 refresh-svg" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Prominent Free / VIP Toggle Switch -->
-        <div class="flex items-center gap-2 bg-slateDark-800 p-1 rounded-xl border border-white/10 self-stretch sm:self-auto">
-          <button id="modeFreeBtn" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-emeraldPro text-slateDark-950 shadow">
-            <span>🟢</span> מסלול חינם
-          </button>
-          <button id="modeVipBtn" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
-            <span>👑</span> מסלול VIP
-          </button>
-        </div>
-      </div>
-
-      <!-- Row 2: Quick Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/5 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="copyFreeMsgBtn" class="bg-slateDark-800 hover:bg-emeraldPro/20 text-emeraldPro border border-emeraldPro/40 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5">
-            <span>📋</span> העתקת הודעה לחינמי
-          </button>
-          <button id="copyVipMsgBtn" class="bg-slateDark-800 hover:bg-goldVip/20 text-goldLight border border-goldVip/40 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5">
-            <span>👑</span> העתקת הודעת VIP
-          </button>
-        </div>
-        <div class="flex items-center gap-3">
-          <span id="lastSyncText" class="text-slate-400 hidden md:inline">עדכון אחרון: --:--</span>
-          <button id="refreshBtn" class="hidden sm:flex items-center gap-1.5 bg-slateDark-800 hover:bg-slateDark-700 text-slate-200 border border-white/10 px-3 py-1.5 rounded-lg font-bold transition">
-            <svg class="w-3.5 h-3.5 refresh-svg" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            רענן משחקים
-          </button>
-        </div>
-      </div>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="brand">
+      <h1>WINNER <span>LAB</span> PRO</h1>
+      <small>מנוע ניתוח סטטיסטי, 10 סינגלים, שלישייה מחוברת, מעבדת שיטות ולמידה עצמית</small>
+    </div>
+    <div class="header-actions">
+      <button class="btn primary" id="btnSyncTop">🔄 סנכרון משחקים (ESPN)</button>
+      <button class="btn" id="btnSnapshotTop">📸 שמור Snapshot יומי</button>
+      <span class="pill" id="freshnessPill">טרם עודכן</span>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-10">
+  <div class="kpis" id="kpiBar"></div>
 
-    <!-- ==================== SECTION 1: HOT MATCH OF THE DAY ==================== -->
-    <section id="section-hot" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🔥</span>
-          <h2 class="text-xl sm:text-2xl font-black text-white">המשחק החם של היום</h2>
-          <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emeraldPro/15 text-emeraldPro border border-emeraldPro/30">פתוח לכולם</span>
-        </div>
-        <span id="todayDateLabel" class="text-xs font-semibold text-slate-400">--</span>
-      </div>
+  <nav class="sidebar" id="mainNav" aria-label="ניווט ראשי">
+    <div class="nav-title">ניווט מערכת</div>
+    <button data-tab="hot" class="active">🔥 המשחק החם <span class="badge" id="badgeHot">0</span></button>
+    <button data-tab="singles">🎯 10 סינגלים <span class="badge" id="badgeSingles">0</span></button>
+    <button data-tab="trio">🔗 שלישייה מחוברת <span class="badge">3</span></button>
+    <button data-tab="methods">🧮 מעבדת השיטות <span class="badge" id="badgeMethods">0</span></button>
+    <button data-tab="learning">📊 למידה ומעקב <span class="badge" id="badgeLearning">0</span></button>
+    <button data-tab="games">🗂️ כל המשחקים <span class="badge" id="badgeGames">0</span></button>
+    <button data-tab="data">⚙️ מקורות ו-Sheets</button>
+  </nav>
 
-      <div id="hotMatchCard" class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-emeraldPro/20 via-slateDark-800 to-slateDark-800 p-5 sm:p-7 hero-glow">
-        <!-- Populated dynamically -->
+  <main class="content">
+    <!-- 1. HOT MATCH -->
+    <section class="panel" id="tab-hot">
+      <div class="eyebrow">DAILY SPOTLIGHT / 01</div>
+      <h2>המשחק החם של היום</h2>
+      <p class="lead">נבחר אוטומטית על בסיס דירוג כוח מתגלגל, הפרדת בית/חוץ, ציון איכות מדגם וערך (EV) מול היחס.</p>
+      <div class="row">
+        <label class="field">תאריך תצוגה
+          <select id="dayFilter">
+            <option value="0">היום</option>
+            <option value="1">מחר</option>
+            <option value="2">מחרתיים</option>
+            <option value="-1">אתמול</option>
+            <option value="all">כל התאריכים</option>
+          </select>
+        </label>
+        <label class="field">ענף
+          <select id="sportFilter">
+            <option value="all">כל הענפים</option>
+            <option value="football">כדורגל</option>
+            <option value="basketball">כדורסל</option>
+          </select>
+        </label>
       </div>
+      <div id="hotContainer"></div>
+      <div class="alert warn">הערה: יחסי ווינר אינם זמינים דרך API פתוח בדפדפן. המערכת מציגה הערכת יחס בסיסית לפי ההסתברות ומאפשרת עדכון ידני מהיר ישירות בכרטיסייה.</div>
     </section>
 
-    <!-- ==================== SECTION 2: TOP 10 PICKS ==================== -->
-    <section id="section-top10" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-2xl">🎯</span>
-            <h2 class="text-xl sm:text-2xl font-black text-white">10 ההמלצות החזקות להיום</h2>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            מדורגות אוטומטית לפי רמת ביטחון וערך סטטיסטי. <span class="text-emeraldPro font-semibold">במסלול החינם 3 הראשונות פתוחות</span> — לחץ על היחס בכל כרטיס לעריכה מול ווינר.
-          </p>
-        </div>
-        <div id="top10AccessBadge" class="self-start sm:self-auto text-xs font-black px-3 py-1.5 rounded-full bg-slateDark-800 border border-white/10 text-emeraldPro">
-          תצוגת חינם (3 מתוך 10 פתוחות)
-        </div>
-      </div>
-
-      <div id="top10Grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Populated dynamically -->
-      </div>
+    <!-- 2. 10 SINGLES -->
+    <section class="panel" id="tab-singles" hidden>
+      <div class="eyebrow">SINGLES BOARD / 02</div>
+      <h2>10 ההמלצות החזקות (סינגלים בלבד)</h2>
+      <p class="lead">המלצות בודדות ונקיות, מופרדות לחלוטין ממעבדת השיטות ומשלישיית ה-VIP. כל משחק כולל אינדיקציה של הסתברות מודל מול יחס (EV).</p>
+      <div id="singlesContainer"></div>
     </section>
 
-    <!-- ==================== SECTION 3: SYSTEMS CALCULATOR (3/5 etc.) ==================== -->
-    <section id="section-systems" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-2xl">🧮</span>
-            <h2 class="text-xl sm:text-2xl font-black text-white">שיטות (3 מ-5 ועוד)</h2>
-            <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-goldVip/20 text-goldLight border border-goldVip/40">VIP</span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            מחשבון שיטות חכם לבניית טפסים אוטומטית מהמשחקים החזקים, כולל חישוב זכייה מינימלית, מקסימלית ונקודת איזון.
-          </p>
-        </div>
+    <!-- 3. COMBINED TRIO -->
+    <section class="panel" id="tab-trio" hidden>
+      <div class="eyebrow">COMBINED TICKET / 03</div>
+      <h2>חבילת שלישייה מחוברת (מכפלת יחסים)</h2>
+      <p class="lead">3 משחקים בטוחים יחסית שמחוברים לטופס אחד (מכפלה ולא סינגלים). אם משחק מבוטל (Void/Push), היחס שלו הופך אוטומטית ל-1.00.</p>
+      <div class="row">
+        <label class="field">סכום השקעה (₪)
+          <input type="number" id="trioStake" value="10" min="1" step="1" />
+        </label>
+        <button class="btn primary" id="btnAutoTrio">⚡ הרכב אוטומטי מהחזקים</button>
       </div>
-
-      <!-- Wrapper that gets blurred/locked in Free mode -->
-      <div class="relative rounded-2xl">
-        <!-- VIP Lock Overlay (shown only in Free mode) -->
-        <div id="systemVipOverlay" class="hidden absolute inset-0 z-20 rounded-2xl vip-overlay flex flex-col items-center justify-center p-6 text-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-goldVip to-goldLight flex items-center justify-center shadow-xl">
-            <span class="text-2xl">👑</span>
-          </div>
-          <div class="space-y-1.5 max-w-md">
-            <h3 class="text-xl sm:text-2xl font-black text-white">מחשבון השיטות פתוח למנויי VIP בלבד</h3>
-            <p class="text-sm text-slate-300">קבל גישה מלאה לשיטת 3 מ-5 יומית אוטומטית, 7 המלצות נוספות וניתוח נקודת איזון בכל יום.</p>
-          </div>
-          <button class="upgrade-vip-btn bg-gradient-to-r from-goldVip to-goldLight hover:brightness-110 text-slateDark-950 font-black px-6 py-3 rounded-xl shadow-lg transition active:scale-95">
-            👑 עבור למסלול VIP עכשיו
-          </button>
-        </div>
-
-        <!-- Actual System Calculator Content -->
-        <div id="systemContent" class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
-          <!-- Controls -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1.5">סוג שיטה</label>
-              <select id="systemTypeSelect" class="w-full bg-slateDark-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-bold outline-none focus:border-emeraldPro">
-                <option value="3of5">שיטה 3 מ-5 (10 טפסים)</option>
-                <option value="4of5">שיטה 4 מ-5 (5 טפסים)</option>
-                <option value="3of4">שיטה 3 מ-4 (4 טפסים)</option>
-                <option value="4of6">שיטה 4 מ-6 (15 טפסים)</option>
-                <option value="regular">טופס רגיל (משולב ישיר)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1.5">סכום השקעה לצירוף (₪)</label>
-              <input id="stakePerColInput" type="number" min="1" step="1" value="10" class="w-full bg-slateDark-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-emeraldPro text-lg font-black outline-none focus:border-emeraldPro" />
-            </div>
-            <div class="flex gap-2">
-              <button id="autoLoadTop5Btn" class="flex-1 bg-emeraldPro hover:bg-emerald-400 text-slateDark-950 font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
-                <span>⚡</span> טען 5 חזקים אוטומטית
-              </button>
-              <button id="clearSlipBtn" class="bg-slateDark-700 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
-                נקה
-              </button>
-            </div>
-          </div>
-
-          <!-- KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-slateDark-900 border border-white/10 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400">מספר טפסים (צירופים)</div>
-              <div id="kpiForms" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
-            </div>
-            <div class="bg-slateDark-900 border border-white/10 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400">סה"כ השקעה</div>
-              <div id="kpiTotalStake" class="text-2xl sm:text-3xl font-black text-white mt-1">0 ₪</div>
-            </div>
-            <div class="bg-slateDark-900 border border-white/10 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400">זכייה מינימלית (3 פגיעות)</div>
-              <div id="kpiMinPayout" class="text-2xl sm:text-3xl font-black text-emeraldPro mt-1">0 ₪</div>
-            </div>
-            <div class="bg-goldVip/10 border border-goldVip/30 rounded-xl p-3.5">
-              <div class="text-xs text-goldLight font-bold">זכייה מקסימלית (הכל תופס)</div>
-              <div id="kpiMaxPayout" class="text-2xl sm:text-3xl font-black text-goldLight mt-1">0 ₪</div>
-            </div>
-          </div>
-
-          <!-- Break-even Info Banner -->
-          <div id="breakEvenBanner" class="bg-slateDark-900/90 border border-emeraldPro/25 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-300 flex items-center gap-2">
-            <span>📊</span>
-            <span id="breakEvenText">טוען חישוב נקודת איזון...</span>
-          </div>
-
-          <!-- Selected Matches List -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-white">משחקים בטופס השיטה (<span id="slipCountLabel">0</span>)</h3>
-              <span class="text-xs text-slate-400">לחץ על כפתור "+ הוסף לשיטה" בכרטיסי ה-10 כדי לערוך</span>
-            </div>
-            <div id="selectedSlipList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-
-          <!-- Combinations Breakdown Table -->
-          <div class="border border-white/10 rounded-xl overflow-hidden">
-            <div class="bg-slateDark-900 px-4 py-3 border-b border-white/10">
-              <h3 class="text-sm font-bold text-white">פירוט כל הצירופים והתשלום הצפוי</h3>
-            </div>
-            <div class="overflow-x-auto max-h-80">
-              <table class="w-full text-right text-xs sm:text-sm">
-                <thead class="bg-slateDark-950/70 text-slate-400 sticky top-0">
-                  <tr>
-                    <th class="px-4 py-2.5 font-bold">#</th>
-                    <th class="px-4 py-2.5 font-bold">המשחקים בטור</th>
-                    <th class="px-4 py-2.5 font-bold">יחס משולב</th>
-                    <th class="px-4 py-2.5 font-bold">הימור</th>
-                    <th class="px-4 py-2.5 font-bold">זכייה צפויה</th>
-                  </tr>
-                </thead>
-                <tbody id="combosTableBody" class="divide-y divide-white/5">
-                  <!-- Populated dynamically -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div id="trioContainer"></div>
+      <div id="trioSummary"></div>
     </section>
 
-    <!-- FOOTER DISCLAIMER -->
-    <footer class="border-t border-white/10 pt-6 text-center text-xs text-slate-500 space-y-1">
-      <p>WINNER LAB PRO • מערכת ניתוח והמלצות ספורט סטטיסטית • המידע מוצג לצרכי מחקר והדגמה בלבד.</p>
-      <p>יחסי ווינר ניתנים לעריכה ישירה בכל כרטיס להתאמה מדויקת לטופס שלך.</p>
-    </footer>
+    <!-- 4. METHODS LAB -->
+    <section class="panel" id="tab-methods" hidden>
+      <div class="eyebrow">SYSTEMS LAB / 04</div>
+      <h2>מעבדת השיטות (פיצול לצירופים אמיתי)</h2>
+      <p class="lead">מופרדת מה-10 סינגלים. כל שיטה מפוצלת לקומבינציות אמיתיות כפי שנהוג בווינר (למשל 3 מתוך 5 = 10 צירופים). תומכת גם במשחקים מבוטלים (יחס 1.00).</p>
+      <div class="row">
+        <label class="field">סוג שיטה
+          <select id="methodType">
+            <option value="3_5">3 מתוך 5 (10 צירופים)</option>
+            <option value="4_5">4 מתוך 5 (5 צירופים)</option>
+            <option value="3_4">3 מתוך 4 (4 צירופים)</option>
+            <option value="2_3">2 מתוך 3 (3 צירופים)</option>
+            <option value="1_3">1 מתוך 3 (3 סינגלים)</option>
+          </select>
+        </label>
+        <label class="field">אופן חישוב ההשקעה
+          <select id="stakeMode">
+            <option value="per_line">סכום לטור בודד (10 ₪ × צירופים)</option>
+            <option value="total">תקציב כולל (מחולק בין הצירופים)</option>
+          </select>
+        </label>
+        <label class="field">סכום (₪)
+          <input type="number" id="methodStake" value="10" min="1" step="1" />
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnBuildAnchors">⚡ תבנית: 3 עוגנים + 2 יחסים גבוהים</button>
+        <button class="btn" id="btnAddMethodLeg">+ הוסף משחק לשיטה</button>
+        <button class="btn danger" id="btnClearMethod">נקה שיטה</button>
+      </div>
+      <div id="methodLegsContainer"></div>
+      <div id="methodResults"></div>
+    </section>
+
+    <!-- 5. LEARNING & TRACK RECORD -->
+    <section class="panel" id="tab-learning" hidden>
+      <div class="eyebrow">AUTO-LEARNING / 05</div>
+      <h2>יומן תוצאות ולמידה עצמית (Track Record)</h2>
+      <p class="lead">כל המלצה שנשמרה כ-Snapshot נבדקת אוטומטית מול תוצאת האמת. המערכת מחשבת אחוז פגיעה, ROI, ומעדכנת משקלי ליגות בטווח מוגן (0.7 עד 1.3).</p>
+      <div class="row">
+        <label class="field">טווח ימים
+          <select id="learnWindow">
+            <option value="7">7 ימים אחרונים</option>
+            <option value="14">14 ימים אחרונים</option>
+            <option value="30" selected>30 ימים אחרונים</option>
+            <option value="all">כל ההיסטוריה</option>
+          </select>
+        </label>
+        <button class="btn primary" id="btnSettleNow">✅ סגור תוצאות אוטומטית</button>
+        <button class="btn warn" id="btnRollbackWeights">↩️ איפוס משקלים (Rollback)</button>
+      </div>
+      <div class="grid-3" id="learnStats"></div>
+      <h3 style="margin-top:16px">משקלי ליגות אוטומטיים (Clamped 0.70 – 1.30)</h3>
+      <div class="scroll"><table><thead><tr><th>ליגה</th><th>ענף</th><th>סה״כ</th><th>פגע</th><th>נפל</th><th>בוטל</th><th>אחוז פגיעה</th><th>משקל פעיל</th></tr></thead><tbody id="weightsRows"></tbody></table></div>
+      <h3 style="margin-top:16px">היסטוריית Snapshots</h3>
+      <div class="scroll"><table><thead><tr><th>תאריך</th><th>סוג</th><th>משחק</th><th>בחירה</th><th>יחס</th><th>סטטוס</th><th>פעולה</th></tr></thead><tbody id="snapRows"></tbody></table></div>
+    </section>
+
+    <!-- 6. ALL GAMES -->
+    <section class="panel" id="tab-games" hidden>
+      <div class="eyebrow">MATCH DATABASE / 06</div>
+      <h2>כל המשחקים במאגר</h2>
+      <div class="row">
+        <input id="gamesSearch" placeholder="חיפוש קבוצה או ליגה..." style="flex:1" />
+        <button class="btn" id="btnLoadDemo">טען נתוני בדיקה (Demo)</button>
+        <button class="btn danger" id="btnClearDemo">מחק נתוני Demo</button>
+      </div>
+      <div class="scroll"><table><thead><tr><th>מועד</th><th>ענף</th><th>ליגה</th><th>משחק</th><th>תוצאה</th><th>מקור</th></tr></thead><tbody id="gamesRows"></tbody></table></div>
+    </section>
+
+    <!-- 7. DATA & GOOGLE SHEETS -->
+    <section class="panel" id="tab-data" hidden>
+      <div class="eyebrow">SYNC & CLOUD / 07</div>
+      <h2>מקורות נתונים, Google Sheets וגיבוי</h2>
+      <div class="alert">
+        <strong>חיבור לענן (Google Apps Script):</strong> המפתח נשמר בזיכרון הדפדפן הפתוח בלבד ואינו נשמר בקובץ ה-HTML.
+      </div>
+      <div class="grid-2">
+        <label class="field">כתובת Endpoint (Web App URL)
+          <input id="cloudEndpoint" value="https://script.google.com/macros/s/AKfycbzQ_9XqJqGu2xUqeMhr1xigGRfOGZLiVSGGOWDoCj8bI1ufsTS8CLr9kzbHHeSIoltk/exec" />
+        </label>
+        <label class="field">מפתח גישה (API_KEY)
+          <input id="cloudKey" type="password" placeholder="הזן מפתח גישה" autocomplete="off" />
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnCloudHealth">בדיקת חיבור</button>
+        <button class="btn primary" id="btnCloudPull">קריאה מהענן</button>
+        <button class="btn" id="btnCloudPush">שמירת משחקים לענן</button>
+        <button class="btn" id="btnCloudPushSnaps">שמירת Snapshots לענן</button>
+        <button class="btn" id="btnSyncHistory">טעינת היסטוריה (30 יום מ-ESPN)</button>
+      </div>
+      <p id="cloudStatus" class="lead" role="status">מצב ענן: טרם נבדק</p>
+
+      <h3 style="margin-top:18px">ייבוא / ייצוא JSON ו-CSV</h3>
+      <div class="row">
+        <input type="file" id="jsonFile" accept=".json" />
+        <button class="btn" id="btnExportJson">ייצוא גיבוי JSON</button>
+        <button class="btn" id="btnExportCsv">ייצוא CSV לגיליון Games</button>
+      </div>
+      <textarea id="jsonRaw" placeholder="הדבק כאן מערך משחקים בפורמט JSON..."></textarea>
+      <div class="row">
+        <button class="btn primary" id="btnImportJson">ייבוא ואימות JSON</button>
+      </div>
+      <p id="importMsg" class="lead" role="status"></p>
+
+      <h3 style="margin-top:18px">קישורים לעיון מהיר</h3>
+      <div class="row">
+        <a class="pill" href="https://footix.co.il/" target="_blank" rel="noopener noreferrer">Footix</a>
+        <a class="pill" href="https://www.telesport.co.il/recommendations" target="_blank" rel="noopener noreferrer">טלספורט</a>
+        <a class="pill" href="https://m.livegames.co.il/winner" target="_blank" rel="noopener noreferrer">LiveGames</a>
+        <a class="pill" href="https://www.365scores.com/he/basketball/league/winner-league-47/insights" target="_blank" rel="noopener noreferrer">365Scores</a>
+      </div>
+    </section>
   </main>
+</div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-emeraldPro text-slateDark-950 font-black text-sm px-5 py-2.5 rounded-full shadow-2xl toast-anim"></div>
+<script>
+'use strict';
 
-  <script>
-    'use strict';
+/* ==================== STORAGE KEYS & STATE ==================== */
+const STORE_GAMES = 'wlab_games_v7';
+const STORE_SNAPS = 'wlab_snaps_v7';
+const STORE_ODDS = 'wlab_odds_v7';
+const STORE_WEIGHTS = 'wlab_weights_v7';
+const STORE_METHOD = 'wlab_method_v7';
+const STORE_LAST_SYNC = 'wlab_last_sync_v7';
 
-    // ==================== CONFIG & STATE ====================
-    const ESPN_FEEDS = [
-      { sport: 'soccer', slug: 'eng.1', label: 'פרמייר ליג', type: 'football' },
-      { sport: 'soccer', slug: 'esp.1', label: 'לה ליגה', type: 'football' },
-      { sport: 'soccer', slug: 'ita.1', label: 'סרייה A', type: 'football' },
-      { sport: 'soccer', slug: 'ger.1', label: 'בונדסליגה', type: 'football' },
-      { sport: 'soccer', slug: 'fra.1', label: 'ליג 1', type: 'football' },
-      { sport: 'soccer', slug: 'uefa.champions', label: 'ליגת האלופות', type: 'football' },
-      { sport: 'basketball', slug: 'nba', label: 'NBA', type: 'basketball' },
-    ];
+const SPORTS = { football: 'כדורגל', basketball: 'כדורסל' };
+const FEEDS = [
+  ['soccer', 'eng.1', 'פרמייר ליג'],
+  ['soccer', 'esp.1', 'לה ליגה'],
+  ['soccer', 'ita.1', 'סרייה A'],
+  ['soccer', 'ger.1', 'בונדסליגה'],
+  ['soccer', 'fra.1', 'ליג 1'],
+  ['soccer', 'uefa.champions', 'ליגת האלופות'],
+  ['basketball', 'nba', 'NBA']
+];
 
-    const state = {
-      viewMode: 'free', // 'free' | 'vip'
-      matches: [],      // Sorted top 10+ enriched matches
-      slipIds: [],      // IDs in the system calculator
-      systemType: '3of5',
-      stakePerCol: 10,
-      dataMode: 'loading', // 'live' | 'mixed' | 'demo'
-    };
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  if (cls) n.className = cls;
+  return n;
+};
 
-    const $ = (id) => document.getElementById(id);
+let games = loadJson(STORE_GAMES, []);
+let snapshots = loadJson(STORE_SNAPS, []);
+let customOdds = loadJson(STORE_ODDS, {});
+let leagueWeights = loadJson(STORE_WEIGHTS, {});
+let methodLegs = loadJson(STORE_METHOD, []);
+let syncBusy = false;
 
-    // ==================== HELPERS ====================
-    function showToast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function saveJson(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
 
-    function copyText(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg || 'הועתק בהצלחה!');
-      } catch {
-        showToast('שגיאה בהעתקה, נסה שוב');
-      }
-      document.body.removeChild(ta);
-    }
+/* ==================== DATE & NORMALIZE ==================== */
+function dayIL(ts) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date(ts));
+  return ['year', 'month', 'day'].map(k => parts.find(p => p.type === k).value).join('-');
+}
 
-    function dateOffsetStr(days) {
-      const d = new Date(Date.now() + days * 86400000);
-      return d.toISOString().slice(0, 10).replaceAll('-', '');
-    }
+function dateOffsetYMD(days) {
+  const base = Date.parse(dayIL(Date.now()) + 'T12:00:00Z') + days * 86400000;
+  return new Date(base).toISOString().slice(0, 10).replaceAll('-', '');
+}
 
-    function formatTimeIL(iso) {
-      try {
-        return new Date(iso).toLocaleString('he-IL', {
-          timeZone: 'Asia/Jerusalem',
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-      } catch {
-        return '--:--';
-      }
-    }
+function fmtDateIL(iso) {
+  return new Date(iso).toLocaleString('he-IL', {
+    timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+}
 
-    function hashString(s) {
-      let h = 0;
-      for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
-      return Math.abs(h);
-    }
+function normalizeGame(x) {
+  if (!x || typeof x !== 'object') throw Error('רשומה לא תקינה');
+  const r = {
+    id: String(x.id || '').trim(),
+    sport: String(x.sport || '').trim(),
+    date: String(x.date || '').trim(),
+    home: String(x.home || '').trim(),
+    away: String(x.away || '').trim(),
+    league: String(x.league || '').trim(),
+    source: String(x.source || 'ידני').trim(),
+    hs: x.hs === null || x.hs === undefined || x.hs === '' ? null : Number(x.hs),
+    as: x.as === null || x.as === undefined || x.as === '' ? null : Number(x.as),
+    demo: x.demo === true || x.demo === 'true'
+  };
+  if (!r.id || !r.home || !r.away || r.home === r.away || !SPORTS[r.sport] || !Number.isFinite(Date.parse(r.date))) {
+    throw Error('שדות חובה לא תקינים במשחק ' + r.id);
+  }
+  r.date = new Date(r.date).toISOString();
+  if ((r.hs === null) !== (r.as === null)) throw Error('נדרשות שתי תוצאות או אף אחת');
+  if (r.hs !== null && (!Number.isInteger(r.hs) || r.hs < 0 || r.as < 0)) throw Error('תוצאה לא תקינה');
+  return r;
+}
 
-    // ==================== REALISTIC FALLBACK DATA ====================
-    function getFallbackMatches() {
-      const now = Date.now();
-      const h = 3600000;
-      const seed = [
-        { id: 'fb-1', sport: 'football', league: 'ליגת האלופות', home: 'ריאל מדריד', away: 'באיירן מינכן', offset: 3.5, pick: 'ניצחון בית (1)', odds: 1.72, conf: 86, editorial: 'ריאל מדריד מגיעה בכושר ביתי מרשים עם 6 ניצחונות רצופים בברנבאו וממוצע של 2.5 שערים למשחק. מנגד, באיירן סובלת מחיסורים בהגנה והתקשתה לשמור על רשת נקייה במשחקי החוץ הגדולים העונה. מבחינת ערך ומומנטום, זהו ההימור החזק ביותר בלוח היום.' },
-        { id: 'fb-2', sport: 'football', league: 'פרמייר ליג', home: 'ארסנל', away: 'אסטון וילה', offset: 2, pick: 'ניצחון בית (1)', odds: 1.55, conf: 82, editorial: 'ארסנל שולטת בקצב המשחק בבית עם אחוז החזקה גבוה ולחץ בלתי פוסק על הגנות היריבה.' },
-        { id: 'fb-3', sport: 'basketball', league: 'NBA', home: 'בוסטון סלטיקס', away: 'מיאמי היט', offset: 7, pick: 'עדיפות בוסטון (-5.5)', odds: 1.85, conf: 80, editorial: 'הסלטיקס מנצחים בבית בהפרש ממוצע דו-ספרתי ושולטים בריבאונד בשני צידי המגרש.' },
-        { id: 'fb-4', sport: 'football', league: 'לה ליגה', home: 'ברצלונה', away: 'סביליה', offset: 4, pick: 'אובר 2.5 שערים', odds: 1.68, conf: 78, editorial: 'משחקי הקבוצות בקאמפ נואו מספקים באופן עקבי קצב מהיר והזדמנויות רבות.' },
-        { id: 'fb-5', sport: 'football', league: 'סרייה A', home: 'אינטר', away: 'לאציו', offset: 5, pick: 'ניצחון בית (1)', odds: 1.62, conf: 77, editorial: 'ההגנה היציבה של אינטר והעומק בספסל מעניקים לה יתרון מובהק מול לאציו.' },
-        { id: 'fb-6', sport: 'basketball', league: 'NBA', home: 'דנבר נאגטס', away: 'לוס אנג׳לס לייקרס', offset: 8.5, pick: 'ניצחון בית (1)', odds: 1.58, conf: 75, editorial: 'דנבר נהנית מיתרון ביתיות משמעותי ומדומיננטיות בצבע במפגשים האחרונים.' },
-        { id: 'fb-7', sport: 'football', league: 'בונדסליגה', home: 'דורטמונד', away: 'לייפציג', offset: 6, pick: 'אובר 2.5 שערים', odds: 1.60, conf: 74, editorial: 'שתי הקבוצות ההתקפיות נוטות להשאיר שטחים פתוחים ומייצרות ממוצע שערים גבוה.' },
-        { id: 'fb-8', sport: 'football', league: 'פרמייר ליג', home: 'ליברפול', away: 'טוטנהאם', offset: 4.5, pick: 'ניצחון בית (1)', odds: 1.52, conf: 73, editorial: 'אנפילד ממשיך להיות מבצר שקשה להוציא בו נקודות, במיוחד מול קו הגנה גבוה.' },
-        { id: 'fb-9', sport: 'football', league: 'ליג 1', home: 'פריז סן ז׳רמן', away: 'ליון', offset: 6.5, pick: 'עדיפות פריז (-1)', odds: 1.90, conf: 71, editorial: 'פריז צפויה ללחוץ מהפתיחה ולהכריע את המשחק עוד לפני המחצית השנייה.' },
-        { id: 'fb-10', sport: 'basketball', league: 'NBA', home: 'גולדן סטייט', away: 'פיניקס סאנס', offset: 9.5, pick: 'אובר 224.5 נק׳', odds: 1.88, conf: 69, editorial: 'קצב פוזשנים מהיר ואחוזי קליעה גבוהים מחוץ לקשת הופכים את האובר לבעל ערך.' },
-      ];
-      return seed.map((m) => ({
-        ...m,
-        date: new Date(now + m.offset * h).toISOString(),
-        isDemo: true,
-      }));
-    }
+function mergeGames(existing, incoming) {
+  const map = new Map(existing.map(g => [g.id, g]));
+  for (const item of incoming) {
+    const r = normalizeGame(item);
+    const old = map.get(r.id);
+    if (old && old.demo !== r.demo) continue; // Keep real and demo strictly separated
+    if (old && old.hs !== null && r.hs === null) continue; // Never erase final score
+    map.set(r.id, r);
+  }
+  return [...map.values()];
+}
 
-    // ==================== PREDICTION ENRICHMENT ====================
-    function enrichMatch(raw) {
-      const s = hashString(raw.id + raw.home + raw.away);
-      const isBasket = raw.sport === 'basketball';
-      const conf = 66 + (s % 21); // 66% - 86%
-      const picksFootball = ['ניצחון בית (1)', 'אובר 2.5 שערים', 'ניצחון חוץ (2)', 'עדיפות בית (-1)'];
-      const picksBasket = ['ניצחון בית (1)', 'עדיפות בית (-4.5)', 'אובר 222.5 נק׳', 'ניצחון חוץ (2)'];
-      const pickList = isBasket ? picksBasket : picksFootball;
-      const pick = pickList[s % pickList.length];
-      const baseOdds = pick.includes('עדיפות') || pick.includes('אובר') ? 1.72 + ((s % 25) / 100) : 1.42 + ((88 - conf) * 0.025);
-      const odds = Number(Math.max(1.25, Math.min(2.65, baseOdds)).toFixed(2));
-      const editorial = isBasket
-        ? `${raw.home} מציגה יעילות התקפית גבוהה בבית ומגיעה עם מומנטום חיובי למשחק מול ${raw.away}. קצב המשחק והיתרון בצבע תומכים בבחירה ב-${pick}.`
-        : `${raw.home} פוגשת את ${raw.away} במסגרת ה${raw.league} כשהנתונים הסטטיסטיים מראים עדיפות ברורה למסלול ${pick}. שילוב הכושר הנוכחי והיחס המשוער יוצר הזדמנות מצוינת להיום.`;
-      return { ...raw, conf, pick, odds, editorial };
-    }
-
-    // ==================== ESPN AUTO-FETCH ====================
-    async function fetchData() {
-      document.querySelectorAll('.refresh-svg').forEach((el) => el.classList.add('animate-spin'));
-      $('statusPill').textContent = 'מסנכרן נתונים מ-ESPN...';
-
-      const range = `${dateOffsetStr(0)}-${dateOffsetStr(2)}`;
-      let fetched = [];
-      let okCount = 0;
-
-      await Promise.all(
-        ESPN_FEEDS.map(async (feed) => {
-          try {
-            const url = `https://site.api.espn.com/apis/site/v2/sports/${feed.sport}/${feed.slug}/scoreboard?dates=${range}&limit=50`;
-            const res = await fetch(url, { signal: AbortSignal.timeout(7500) });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-            const events = Array.isArray(data.events) ? data.events : [];
-            for (const ev of events) {
-              const comp = ev.competitions?.[0];
-              const h = comp?.competitors?.find((c) => c.homeAway === 'home');
-              const a = comp?.competitors?.find((c) => c.homeAway === 'away');
-              const st = comp?.status?.type || ev.status?.type;
-              if (!h || !a || !ev.date) continue;
-              if (st?.completed) continue;
-              fetched.push(enrichMatch({
-                id: `espn-${feed.slug}-${ev.id}`,
-                sport: feed.type,
-                league: feed.label,
-                date: ev.date,
-                home: h.team?.displayName || 'קבוצת בית',
-                away: a.team?.displayName || 'קבוצת חוץ',
-                isDemo: false,
-              }));
-            }
-            okCount++;
-          } catch {
-            // Silent fallback handled below
-          }
-        })
-      );
-
-      // Deduplicate and merge with realistic fallback if fewer than 10 games
-      if (fetched.length >= 10) {
-        state.matches = fetched.sort((a, b) => b.conf - a.conf);
-        state.dataMode = 'live';
-      } else if (fetched.length > 0) {
-        const needed = 10 - fetched.length;
-        const fb = getFallbackMatches().slice(0, needed);
-        state.matches = [...fetched, ...fb].sort((a, b) => b.conf - a.conf);
-        state.dataMode = 'mixed';
-      } else {
-        state.matches = getFallbackMatches();
-        state.dataMode = 'demo';
-      }
-
-      // Auto-load top 5 into system slip initially
-      if (state.slipIds.length === 0) {
-        state.slipIds = state.matches.slice(0, 5).map((m) => m.id);
-      } else {
-        state.slipIds = state.slipIds.filter((id) => state.matches.some((m) => m.id === id));
-      }
-
-      const timeStr = new Date().toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' });
-      $('lastSyncText').textContent = `עדכון אחרון: ${timeStr}`;
-
-      if (state.dataMode === 'live') {
-        $('statusPill').textContent = `לייב ESPN (${okCount}/${ESPN_FEEDS.length} ליגות)`;
-        $('liveDot').className = 'inline-block w-2 h-2 rounded-full bg-emeraldPro animate-pulse';
-      } else if (state.dataMode === 'mixed') {
-        $('statusPill').textContent = 'לייב ESPN + גיבוי חכם';
-        $('liveDot').className = 'inline-block w-2 h-2 rounded-full bg-goldVip';
-      } else {
-        $('statusPill').textContent = 'מצב הדגמה חכם (Fallback)';
-        $('liveDot').className = 'inline-block w-2 h-2 rounded-full bg-goldVip';
-      }
-
-      document.querySelectorAll('.refresh-svg').forEach((el) => el.classList.remove('animate-spin'));
-      renderAll();
-    }
-
-    // ==================== COMBINATORICS ====================
-    function getCombinations(arr, k) {
-      if (k === 0) return [[]];
-      if (arr.length < k) return [];
-      const [first, ...rest] = arr;
-      return [...getCombinations(rest, k - 1).map((c) => [first, ...c]), ...getCombinations(rest, k)];
-    }
-
-    function systemConfig(type, n) {
-      switch (type) {
-        case '3of5': return { k: 3, label: '3 מ-5' };
-        case '4of5': return { k: 4, label: '4 מ-5' };
-        case '3of4': return { k: 3, label: '3 מ-4' };
-        case '4of6': return { k: 4, label: '4 מ-6' };
-        default: return { k: n, label: 'טופס רגיל' };
-      }
-    }
-
-    // ==================== RENDERERS ====================
-    function renderModeUI() {
-      const isVip = state.viewMode === 'vip';
-      $('modeFreeBtn').className = !isVip
-        ? 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-emeraldPro text-slateDark-950 shadow'
-        : 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white';
-      $('modeVipBtn').className = isVip
-        ? 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-goldVip to-goldLight text-slateDark-950 shadow'
-        : 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white';
-
-      $('top10AccessBadge').textContent = isVip ? '👑 תצוגת VIP (כל 10 פתוחות)' : '🟢 תצוגת חינם (3 מתוך 10 פתוחות)';
-      $('top10AccessBadge').className = isVip
-        ? 'self-start sm:self-auto text-xs font-black px-3 py-1.5 rounded-full bg-goldVip/15 border border-goldVip/40 text-goldLight'
-        : 'self-start sm:self-auto text-xs font-black px-3 py-1.5 rounded-full bg-slateDark-800 border border-white/10 text-emeraldPro';
-
-      // System calculator lock
-      $('systemVipOverlay').classList.toggle('hidden', isVip);
-      $('systemContent').classList.toggle('vip-blur', !isVip);
-    }
-
-    function bindOddsEdit(container) {
-      container.querySelectorAll('.edit-odds-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const m = state.matches.find((x) => x.id === btn.dataset.id);
-          if (!m) return;
-          const input = document.createElement('input');
-          input.type = 'number';
-          input.step = '0.01';
-          input.min = '1.01';
-          input.value = m.odds.toFixed(2);
-          input.className = 'odds-edit-input';
-          btn.replaceWith(input);
-          input.focus();
-          input.select();
-
-          const commit = () => {
-            const val = parseFloat(input.value);
-            if (Number.isFinite(val) && val >= 1.01 && val <= 50) {
-              m.odds = val;
-              showToast(`יחס עודכן ל-${val.toFixed(2)}`);
-            }
-            renderAll();
-          };
-          input.onblur = commit;
-          input.onkeydown = (e) => {
-            if (e.key === 'Enter') input.blur();
-            if (e.key === 'Escape') renderAll();
-          };
-        };
-      });
-    }
-
-    function renderHotMatch() {
-      const m = state.matches[0];
-      if (!m) return;
-      $('todayDateLabel').textContent = new Date().toLocaleDateString('he-IL', {
-        timeZone: 'Asia/Jerusalem',
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      });
-
-      const inSlip = state.slipIds.includes(m.id);
-      const card = $('hotMatchCard');
-      card.innerHTML = `
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-3 flex-1">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-full bg-goldVip text-slateDark-950 font-black">⭐ בחירת העורך</span>
-              <span class="px-2.5 py-1 rounded-full bg-slateDark-900/80 text-slate-200 font-bold border border-white/10">${m.sport === 'basketball' ? '🏀' : '⚽'} ${m.league}</span>
-              <span class="text-slate-300 font-semibold">${formatTimeIL(m.date)}</span>
-            </div>
-            <h3 class="text-2xl sm:text-4xl font-black text-white tracking-tight">${m.home} <span class="text-emeraldPro font-normal mx-1.5">נגד</span> ${m.away}</h3>
-            <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-3xl bg-slateDark-950/40 border border-white/5 rounded-xl p-3.5">
-              ${m.editorial}
-            </p>
-          </div>
-
-          <div class="lg:w-72 shrink-0 bg-slateDark-950/75 border border-emeraldPro/35 rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-slate-400 font-semibold">ההמלצה החמה</div>
-                <div class="text-lg font-black text-emeraldPro mt-0.5">${m.pick}</div>
-              </div>
-              <div class="text-center">
-                <div class="text-[11px] text-slate-400 font-semibold mb-0.5">יחס ווינר</div>
-                <button class="edit-odds-btn bg-slateDark-800 hover:bg-emeraldPro/20 border border-emeraldPro/50 text-white hover:text-emeraldPro px-3 py-1 rounded-lg font-black text-lg transition" data-id="${m.id}" title="לחץ לעריכת יחס">
-                  ${m.odds.toFixed(2)}
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs font-bold">
-                <span class="text-slate-400">רמת ביטחון</span>
-                <span class="text-goldLight">${m.conf}%</span>
-              </div>
-              <div class="w-full h-2.5 bg-slateDark-800 rounded-full overflow-hidden">
-                <div class="h-full confidence-bar rounded-full" style="width: ${m.conf}%"></div>
-              </div>
-            </div>
-
-            <button class="toggle-slip-btn w-full py-2.5 rounded-xl font-black text-xs sm:text-sm transition ${
-              inSlip ? 'bg-emeraldPro text-slateDark-950' : 'bg-slateDark-700 hover:bg-slateDark-600 text-white border border-white/10'
-            }" data-id="${m.id}">
-              ${inSlip ? '✓ נמצא בטופס השיטה' : '+ הוסף לטופס שיטה'}
-            </button>
-          </div>
-        </div>
-      `;
-
-      bindOddsEdit(card);
-      card.querySelector('.toggle-slip-btn').onclick = () => toggleSlip(m.id);
-    }
-
-    function renderTop10() {
-      const top10 = state.matches.slice(0, 10);
-      const isVip = state.viewMode === 'vip';
-      const grid = $('top10Grid');
-      grid.innerHTML = '';
-
-      top10.forEach((m, i) => {
-        const locked = !isVip && i >= 3;
-        const inSlip = state.slipIds.includes(m.id);
-        const wrapper = document.createElement('div');
-        wrapper.className = 'relative rounded-2xl overflow-hidden';
-
-        const cardHtml = `
-          <article class="glass-card rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between gap-3.5 ${locked ? 'vip-blur' : ''}">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg ${i < 3 ? 'bg-emeraldPro text-slateDark-950' : 'bg-goldVip/20 text-goldLight'} font-black flex items-center justify-center">${i + 1}</span>
-                  <span class="font-bold text-slate-300">${m.sport === 'basketball' ? '🏀' : '⚽'} ${m.league}</span>
-                </div>
-                <span class="text-slate-400 font-medium">${formatTimeIL(m.date)}</span>
-              </div>
-
-              <div class="text-base sm:text-lg font-black text-white">${m.home} <span class="text-slate-500 font-normal mx-1">–</span> ${m.away}</div>
-
-              <div class="bg-slateDark-900/90 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[11px] text-slate-400">המלצה</div>
-                  <div class="text-sm sm:text-base font-black text-emeraldPro">${m.pick}</div>
-                </div>
-                <div class="text-left">
-                  <div class="text-[11px] text-slate-400 mb-0.5">יחס (לחץ לעריכה)</div>
-                  <button class="edit-odds-btn bg-slateDark-700 hover:bg-emeraldPro/20 border border-emeraldPro/40 text-white px-2.5 py-0.5 rounded-lg font-black text-sm transition" data-id="${m.id}">
-                    ${m.odds.toFixed(2)}
-                  </button>
-                </div>
-              </div>
-
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs">
-                  <span class="text-slate-400">רמת ביטחון</span>
-                  <span class="font-black text-goldLight">${m.conf}%</span>
-                </div>
-                <div class="w-full h-2 bg-slateDark-950 rounded-full overflow-hidden">
-                  <div class="h-full confidence-bar rounded-full" style="width: ${m.conf}%"></div>
-                </div>
-              </div>
-            </div>
-
-            <button class="toggle-slip-btn w-full py-2 rounded-xl text-xs font-black transition ${
-              inSlip ? 'bg-emeraldPro text-slateDark-950' : 'bg-slateDark-700 hover:bg-slateDark-600 text-slate-200 border border-white/10'
-            }" data-id="${m.id}">
-              ${inSlip ? '✓ נמצא בטופס השיטה (הסר)' : '+ הוסף לשיטה'}
-            </button>
-          </article>
-        `;
-
-        wrapper.innerHTML = cardHtml;
-
-        if (locked) {
-          const overlay = document.createElement('div');
-          overlay.className = 'absolute inset-0 z-10 vip-overlay flex flex-col items-center justify-center p-4 text-center gap-2.5';
-          overlay.innerHTML = `
-            <span class="text-2xl">🔒</span>
-            <div class="text-sm font-black text-goldLight">פתוח למנויי VIP בלבד</div>
-            <button class="upgrade-vip-btn bg-gradient-to-r from-goldVip to-goldLight text-slateDark-950 font-black text-xs px-4 py-2 rounded-xl shadow transition active:scale-95">
-              שדרג ל-VIP
-            </button>
-          `;
-          wrapper.appendChild(overlay);
-        }
-
-        grid.appendChild(wrapper);
-      });
-
-      bindOddsEdit(grid);
-      grid.querySelectorAll('.toggle-slip-btn').forEach((b) => {
-        b.onclick = () => toggleSlip(b.dataset.id);
-      });
-      grid.querySelectorAll('.upgrade-vip-btn').forEach((b) => {
-        b.onclick = () => setViewMode('vip');
-      });
-    }
-
-    function renderSystem() {
-      const selected = state.slipIds
-        .map((id) => state.matches.find((m) => m.id === id))
-        .filter(Boolean);
-
-      $('slipCountLabel').textContent = selected.length;
-      const list = $('selectedSlipList');
-      list.innerHTML = '';
-
-      if (!selected.length) {
-        list.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-4 bg-slateDark-900 rounded-xl border border-dashed border-white/10">לא נבחרו משחקים. לחץ על "טען 5 חזקים אוטומטית".</div>';
-      } else {
-        selected.forEach((m) => {
-          const item = document.createElement('div');
-          item.className = 'bg-slateDark-900 border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2';
-          item.innerHTML = `
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${m.home} – ${m.away}</div>
-              <div class="text-[11px] font-bold text-emeraldPro">${m.pick}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="px-2 py-0.5 rounded bg-slateDark-700 text-goldLight font-black text-xs">${m.odds.toFixed(2)}</span>
-              <button class="remove-slip-btn text-xs text-rose-400 hover:text-rose-300 font-bold" data-id="${m.id}">✕</button>
-            </div>
-          `;
-          list.appendChild(item);
-        });
-        list.querySelectorAll('.remove-slip-btn').forEach((b) => {
-          b.onclick = () => toggleSlip(b.dataset.id);
-        });
-      }
-
-      const cfg = systemConfig(state.systemType, selected.length);
-      const combos = state.systemType === 'regular'
-        ? (selected.length ? [selected] : [])
-        : getCombinations(selected, cfg.k);
-
-      const stake = Math.max(1, Number(state.stakePerCol) || 10);
-      const totalStake = combos.length * stake;
-
-      const details = combos.map((games) => {
-        const combinedOdds = games.reduce((acc, g) => acc * g.odds, 1);
-        return { games, combinedOdds, payout: combinedOdds * stake };
-      });
-
-      const minPayout = details.length ? Math.min(...details.map((d) => d.payout)) : 0;
-      const maxPayout = details.length ? details.reduce((s, d) => s + d.payout, 0) : 0;
-
-      $('kpiForms').textContent = combos.length;
-      $('kpiTotalStake').textContent = `${totalStake.toLocaleString('he-IL')} ₪`;
-      $('kpiMinPayout').textContent = `${Math.round(minPayout).toLocaleString('he-IL')} ₪`;
-      $('kpiMaxPayout').textContent = `${Math.round(maxPayout).toLocaleString('he-IL')} ₪`;
-
-      if (details.length) {
-        const diff = Math.round(minPayout - totalStake);
-        $('breakEvenText').innerHTML = state.systemType === 'regular'
-          ? `בטופס רגיל נדרשות כל ${selected.length} הפגיעות לרווח של <strong class="text-goldLight">${Math.round(maxPayout - totalStake)} ₪</strong>.`
-          : `בשיטת <strong>${cfg.label}</strong>: ${cfg.k} פגיעות יחזירו לפחות <strong class="text-emeraldPro">${Math.round(minPayout)} ₪</strong> (${diff >= 0 ? `רווח נקי של ${diff} ₪` : `פער של ${Math.abs(diff)} ₪ לאיזון`}).`;
-      } else {
-        $('breakEvenText').textContent = `בחר לפחות ${cfg.k} משחקים כדי לחשב את שיטת ${cfg.label}.`;
-      }
-
-      const tbody = $('combosTableBody');
-      tbody.innerHTML = '';
-      if (!details.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">אין צירופים להצגה.</td></tr>';
-      } else {
-        details.forEach((d, idx) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-white/[0.03]';
-          tr.innerHTML = `
-            <td class="px-4 py-2.5 text-slate-400 font-bold">${idx + 1}</td>
-            <td class="px-4 py-2.5 text-slate-200">${d.games.map((g) => `${g.home} (${g.odds.toFixed(2)})`).join(' + ')}</td>
-            <td class="px-4 py-2.5 text-emeraldPro font-black">${d.combinedOdds.toFixed(2)}</td>
-            <td class="px-4 py-2.5 text-slate-300">${stake} ₪</td>
-            <td class="px-4 py-2.5 text-goldLight font-black">${Math.round(d.payout)} ₪</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }
-    }
-
-    function renderAll() {
-      renderModeUI();
-      renderHotMatch();
-      renderTop10();
-      renderSystem();
-    }
-
-    // ==================== ACTIONS ====================
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      renderModeUI();
-      renderTop10();
-      if (mode === 'vip') {
-        showToast('👑 עברת לתצוגת מסלול VIP המלאה');
-      } else {
-        showToast('🟢 עברת לתצוגת מסלול חינם');
-      }
-    }
-
-    function toggleSlip(id) {
-      const idx = state.slipIds.indexOf(id);
-      if (idx >= 0) {
-        state.slipIds.splice(idx, 1);
-        showToast('הוסר מטופס השיטה');
-      } else {
-        if (state.slipIds.length >= 7) {
-          showToast('ניתן להוסיף עד 7 משחקים לשיטה');
-          return;
-        }
-        state.slipIds.push(id);
-        showToast('נוסף לטופס השיטה!');
-      }
-      renderAll();
-    }
-
-    function buildFreeMessage() {
-      const hot = state.matches[0];
-      const top3 = state.matches.slice(0, 3);
-      return [
-        `🔥 WINNER LAB PRO | המלצות חינם להיום`,
-        `📅 ${new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}`,
-        ``,
-        `⭐ המשחק החם של היום:`,
-        `${hot.home} - ${hot.away} (${hot.league})`,
-        `🎯 המלצה: ${hot.pick} | יחס: ${hot.odds.toFixed(2)} (${hot.conf}%)`,
-        ``,
-        `✅ טעימה מ-10 ההמלצות החזקות:`,
-        ...top3.map((m, i) => `${i + 1}. ${m.home} - ${m.away} | ${m.pick} | יחס ${m.odds.toFixed(2)}`),
-        ``,
-        `🔒 עוד 7 המלצות חזקות + שיטת 3 מ-5 יומית מחכות למנויי VIP!`,
-        `📩 להצטרפות למועדון שלחו הודעה פרטית 👑`,
-      ].join('\n');
-    }
-
-    function buildVipMessage() {
-      const hot = state.matches[0];
-      const top10 = state.matches.slice(0, 10);
-      const slipGames = state.slipIds.map((id) => state.matches.find((m) => m.id === id)).filter(Boolean);
-      const cfg = systemConfig(state.systemType, slipGames.length);
-      return [
-        `👑 WINNER LAB PRO | עדכון VIP מלא`,
-        `📅 ${new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}`,
-        ``,
-        `🔥 המשחק החם של היום:`,
-        `${hot.home} - ${hot.away} | ${hot.pick} | יחס: ${hot.odds.toFixed(2)} (${hot.conf}%)`,
-        ``,
-        `🎯 כל 10 ההמלצות החזקות:`,
-        ...top10.map((m, i) => `${i + 1}. ${m.home} - ${m.away} | ${m.pick} | יחס: ${m.odds.toFixed(2)} (${m.conf}%)`),
-        ``,
-        `🧮 שיטת היום (${cfg.label}):`,
-        ...slipGames.map((m, i) => `• ${m.home} - ${m.away}: ${m.pick} (${m.odds.toFixed(2)})`),
-        `💰 סה"כ השקעה (${$('kpiForms').textContent} טפסים): ${$('kpiTotalStake').textContent}`,
-        `🏆 זכייה מקסימלית: ${$('kpiMaxPayout').textContent}`,
-        ``,
-        `בהצלחה לחברי המועדון! 🍀`,
-      ].join('\n');
-    }
-
-    // ==================== EVENT BINDINGS ====================
-    $('modeFreeBtn').onclick = () => setViewMode('free');
-    $('modeVipBtn').onclick = () => setViewMode('vip');
-    document.querySelectorAll('.upgrade-vip-btn').forEach((b) => {
-      b.onclick = () => setViewMode('vip');
+/* ==================== IMPROVED ANALYTICS ENGINE ==================== */
+function getTeamHistory(allReal, sport, league, team, beforeIso, isHomeFilter = null) {
+  const beforeMs = Date.parse(beforeIso);
+  return allReal
+    .filter(g =>
+      !g.demo &&
+      g.sport === sport &&
+      g.league === league &&
+      g.hs !== null &&
+      Date.parse(g.date) + (sport === 'football' ? 3 : 4) * 3600000 < beforeMs &&
+      (isHomeFilter === null ? (g.home === team || g.away === team) : (isHomeFilter ? g.home === team : g.away === team))
+    )
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 10)
+    .map((g, idx) => {
+      const isHome = g.home === team;
+      const w = Math.pow(0.88, idx); // Recency decay weight
+      return { for: isHome ? g.hs : g.as, against: isHome ? g.as : g.hs, w };
     });
+}
 
-    $('refreshBtn').onclick = fetchData;
-    $('refreshBtnMobile').onclick = fetchData;
+function weightedStats(arr) {
+  if (!arr.length) return { n: 0, gf: 0, ga: 0, winRate: 0.5 };
+  let sumW = 0, sumF = 0, sumA = 0, wins = 0;
+  for (const x of arr) {
+    sumW += x.w;
+    sumF += x.for * x.w;
+    sumA += x.against * x.w;
+    if (x.for > x.against) wins += x.w;
+  }
+  return { n: arr.length, gf: sumF / sumW, ga: sumA / sumW, winRate: wins / sumW };
+}
 
-    $('copyFreeMsgBtn').onclick = () => copyText(buildFreeMessage(), 'הודעה לערוץ החינמי הועתקה!');
-    $('copyVipMsgBtn').onclick = () => copyText(buildVipMessage(), 'הודעת VIP מלאה הועתקה!');
+function analyzeGame(g, allReal) {
+  const homeAll = getTeamHistory(allReal, g.sport, g.league, g.home, g.date, null);
+  const awayAll = getTeamHistory(allReal, g.sport, g.league, g.away, g.date, null);
+  const homeSplit = getTeamHistory(allReal, g.sport, g.league, g.home, g.date, true);
+  const awaySplit = getTeamHistory(allReal, g.sport, g.league, g.away, g.date, false);
 
-    $('systemTypeSelect').onchange = (e) => {
-      state.systemType = e.target.value;
-      renderSystem();
-    };
-    $('stakePerColInput').oninput = (e) => {
-      state.stakePerCol = Number(e.target.value) || 1;
-      renderSystem();
-    };
-    $('autoLoadTop5Btn').onclick = () => {
-      state.slipIds = state.matches.slice(0, 5).map((m) => m.id);
-      state.systemType = '3of5';
-      $('systemTypeSelect').value = '3of5';
+  const hs = weightedStats(homeSplit.length >= 2 ? homeSplit : homeAll);
+  const as = weightedStats(awaySplit.length >= 2 ? awaySplit : awayAll);
+  const sampleScore = Math.min(1, (homeAll.length + awayAll.length) / 14);
+  const hasEnough = homeAll.length >= 3 && awayAll.length >= 3;
+
+  const expHome = hasEnough ? (hs.gf + as.ga) / 2 * (g.sport === 'football' ? 1.07 : 1.02) : (g.sport === 'football' ? 1.45 : 112);
+  const expAway = hasEnough ? (as.gf + hs.ga) / 2 : (g.sport === 'football' ? 1.15 : 109);
+  const diff = expHome - expAway;
+
+  // Sigmoid-like probability estimate calibrated conservatively
+  const k = g.sport === 'football' ? 1.05 : 0.085;
+  let pHome = 1 / (1 + Math.exp(-k * diff));
+  let pAway = 1 - pHome;
+  let pick = '1';
+  let pickLabel = 'ניצחון בית (1)';
+  let rawProb = pHome;
+
+  if (g.sport === 'football' && Math.abs(diff) < 0.22) {
+    pick = 'X';
+    pickLabel = 'תיקו (X)';
+    rawProb = 0.31 + (0.22 - Math.abs(diff)) * 0.2;
+  } else if (diff < 0) {
+    pick = '2';
+    pickLabel = 'ניצחון חוץ (2)';
+    rawProb = pAway;
+  }
+
+  // Clamp probability for conservatism
+  const modelProb = Math.max(0.28, Math.min(0.78, rawProb * (0.85 + 0.15 * sampleScore)));
+  const fairOdds = 1 / modelProb;
+  const estWinnerOdds = Number(Math.max(1.18, fairOdds * 0.92).toFixed(2));
+  const odds = Number(customOdds[g.id] || estWinnerOdds);
+  const impliedProb = 1 / odds;
+  const ev = modelProb * odds - 1;
+  const weight = Number(leagueWeights[g.league]?.weight ?? 1.0);
+  const score = (modelProb * 65 + Math.max(-0.1, ev) * 100 + sampleScore * 20) * weight;
+
+  const reasons = [];
+  if (hasEnough) {
+    if (diff > (g.sport === 'football' ? 0.5 : 4)) reasons.push('יתרון התקפי/הגנתי ברור');
+    else if (diff < (g.sport === 'football' ? -0.5 : -4)) reasons.push('עדיפות משמעותית לאורחת');
+    if (homeSplit.length >= 2) reasons.push('מגובה בנתוני בית/חוץ');
+  } else {
+    reasons.push('מדגם חלקי (פחות מ-3 משחקים לכל קבוצה)');
+  }
+  if (ev > 0.03) reasons.push('ערך חיובי (EV+)');
+  if (weight > 1.05) reasons.push('ליגה עם דיוק גבוה בלמידה');
+
+  return {
+    game: g, pick, pickLabel, expHome, expAway,
+    prob: modelProb, odds, estWinnerOdds, impliedProb, ev,
+    sampleScore, hasEnough, weight, score, reasons
+  };
+}
+
+function getFilteredUpcoming() {
+  const real = games.filter(g => !g.demo);
+  const day = $('dayFilter').value;
+  const sport = $('sportFilter').value;
+  const today = dayIL(Date.now());
+  const target = day === 'all' ? null : new Date(Date.parse(today + 'T12:00:00Z') + Number(day) * 86400000).toISOString().slice(0, 10);
+
+  return real
+    .filter(g => (target === null || dayIL(g.date) === target) && (sport === 'all' || g.sport === sport))
+    .map(g => analyzeGame(g, real))
+    .sort((a, b) => b.score - a.score);
+}
+
+/* ==================== COMBINATIONS FOR METHODS LAB ==================== */
+function combinations(arr, k) {
+  const out = [];
+  function bt(start, path) {
+    if (path.length === k) { out.push([...path]); return; }
+    for (let i = start; i < arr.length; i++) {
+      path.push(arr[i]);
+      bt(i + 1, path);
+      path.pop();
+    }
+  }
+  bt(0, []);
+  return out;
+}
+
+const METHOD_SPECS = {
+  '3_5': { k: 3, n: 5, label: '3 מתוך 5' },
+  '4_5': { k: 4, n: 5, label: '4 מתוך 5' },
+  '3_4': { k: 3, n: 4, label: '3 מתוך 4' },
+  '2_3': { k: 2, n: 3, label: '2 מתוך 3' },
+  '1_3': { k: 1, n: 3, label: '1 מתוך 3' }
+};
+
+/* ==================== RENDERING ==================== */
+function renderKpis() {
+  const real = games.filter(g => !g.demo);
+  const finished = real.filter(g => g.hs !== null).length;
+  const graded = snapshots.filter(s => s.status === 'hit' || s.status === 'miss');
+  const hits = graded.filter(s => s.status === 'hit').length;
+  const hitRate = graded.length ? Math.round((hits / graded.length) * 100) + '%' : '—';
+
+  const items = [
+    ['משחקים אמיתיים במאגר', real.length, 'מופרד לחלוטין מנתוני Demo'],
+    ['תוצאות סופיות (למחקר)', finished, 'משמש לדירוג כוח ולסגירה'],
+    ['Snapshots שמורים', snapshots.length, `${graded.length} נסגרו לבדיקה`],
+    ['דיוק היסטורי מדוד', hitRate, graded.length ? `${hits} פגיעות מתוך ${graded.length}` : 'יחושב לאחר סגירת תוצאות']
+  ];
+  $('kpiBar').replaceChildren(...items.map(([label, val, sub]) => {
+    const d = el('div', '', 'kpi');
+    d.append(el('div', label, 'label'), el('div', val, 'val'), el('div', sub, 'sub'));
+    return d;
+  }));
+
+  const last = localStorage.getItem(STORE_LAST_SYNC);
+  $('freshnessPill').textContent = last ? `עודכן: ${fmtDateIL(last)}` : 'טרם סונכרן';
+  $('freshnessPill').className = last ? 'pill green' : 'pill amber';
+}
+
+function buildMatchCard(a, rankLabel) {
+  const g = a.game;
+  const card = el('article', '', 'match-card');
+  const head = el('div', '', 'head');
+  head.append(el('span', `${rankLabel ? rankLabel + ' • ' : ''}${SPORTS[g.sport]} • ${g.league} • ${fmtDateIL(g.date)}`));
+  const badges = el('div', '', 'row');
+  badges.style.margin = '0';
+  if (a.ev > 0.02) badges.append(el('span', `EV +${(a.ev * 100).toFixed(1)}%`, 'pill lime'));
+  badges.append(el('span', a.hasEnough ? `ביטחון ${(a.prob * 100).toFixed(0)}%` : 'מדגם חלקי', a.hasEnough ? 'pill green' : 'pill amber'));
+  head.append(badges);
+
+  const teams = el('div', `${g.home} — ${g.away}`, 'teams');
+  const reasonLine = el('div', `סיבה: ${a.reasons.join(' · ')} | צפי שערים/נק': ${a.expHome.toFixed(1)} : ${a.expAway.toFixed(1)}`, '');
+  reasonLine.style.fontSize = '12px';
+  reasonLine.style.color = '#a6bacd';
+
+  const meta = el('div', '', 'meta');
+  const pickEl = el('span', `המלצה: ${a.pickLabel}`, 'pill blue');
+  const oddsWrap = el('div', '', 'row');
+  oddsWrap.style.margin = '0';
+  oddsWrap.append(el('span', 'יחס:', 'pill'));
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.step = '0.01';
+  inp.min = '1.01';
+  inp.className = 'odds-input';
+  inp.value = a.odds.toFixed(2);
+  inp.title = 'עריכת יחס ווינר ידנית';
+  inp.onchange = () => {
+    const val = Number(inp.value);
+    if (val >= 1.01) {
+      customOdds[g.id] = val;
+      saveJson(STORE_ODDS, customOdds);
       renderAll();
-      showToast('5 ההמלצות החזקות נטענו לשיטת 3 מ-5!');
-    };
-    $('clearSlipBtn').onclick = () => {
-      state.slipIds = [];
-      renderAll();
-    };
+    }
+  };
+  const btnSnap = el('button', 'שמור לבדיקה', 'btn');
+  btnSnap.style.padding = '5px 9px';
+  btnSnap.style.fontSize = '12px';
+  btnSnap.onclick = () => addSnapshot(a, 'single');
+  oddsWrap.append(inp, btnSnap);
 
-    // ==================== INIT ====================
-    fetchData();
-  </script>
+  meta.append(pickEl, oddsWrap);
+  card.append(head, teams, reasonLine, meta);
+  return card;
+}
+
+function renderHotAndSingles() {
+  const list = getFilteredUpcoming();
+  const hot = list[0] || null;
+  const singles = list.slice(0, 10);
+
+  $('badgeHot').textContent = hot ? '1' : '0';
+  $('badgeSingles').textContent = singles.length;
+
+  $('hotContainer').replaceChildren();
+  if (!hot) {
+    $('hotContainer').append(el('div', 'אין משחקים זמינים לתאריך שנבחר. לחץ "סנכרון משחקים (ESPN)" למעלה או בחר "כל התאריכים".', 'empty'));
+  } else {
+    const hc = el('div', '', 'hot-card');
+    hc.append(
+      el('div', `🔥 המשחק החם • ${SPORTS[hot.game.sport]} • ${hot.game.league} • ${fmtDateIL(hot.game.date)}`, 'pill lime'),
+      el('div', `${hot.game.home}  VS  ${hot.game.away}`, 'teams'),
+      el('div', `המלצה מובילה: ${hot.pickLabel} | יחס: ${hot.odds.toFixed(2)} | הסתברות מודל: ${(hot.prob * 100).toFixed(0)}% | EV: ${(hot.ev * 100).toFixed(1)}%`, ''),
+      el('div', `נימוק: ${hot.reasons.join(' · ')}`, 'lead')
+    );
+    const btnRow = el('div', '', 'row');
+    const bSave = el('button', '📸 שמור כ-Snapshot למעקב', 'btn primary');
+    bSave.onclick = () => addSnapshot(hot, 'hot');
+    btnRow.append(bSave);
+    hc.append(btnRow);
+    $('hotContainer').append(hc);
+  }
+
+  $('singlesContainer').replaceChildren();
+  if (!singles.length) {
+    $('singlesContainer').append(el('div', 'אין סינגלים להצגה כרגע. לחץ סנכרון או שנה פילטר תאריך.', 'empty'));
+  } else {
+    singles.forEach((a, i) => $('singlesContainer').append(buildMatchCard(a, `#${i + 1}`)));
+  }
+}
+
+/* ==================== TRIO (COMBINED) ==================== */
+function renderTrio() {
+  const list = getFilteredUpcoming().slice(0, 3);
+  const stake = Math.max(1, Number($('trioStake').value) || 10);
+  $('trioContainer').replaceChildren();
+  $('trioSummary').replaceChildren();
+
+  if (list.length < 3) {
+    $('trioContainer').append(el('div', 'נדרשים לפחות 3 משחקים במאגר כדי להרכיב שלישייה מחוברת.', 'empty'));
+    return;
+  }
+
+  let totalOdds = 1;
+  list.forEach((a, idx) => {
+    totalOdds *= a.odds;
+    $('trioContainer').append(buildMatchCard(a, `רגל ${idx + 1}/3`));
+  });
+
+  const payout = stake * totalOdds;
+  const box = el('div', '', 'sim-grid');
+  const b1 = el('div', '', 'sim-box'); b1.append(el('div', 'יחס כולל (מכפלה)', 'label'), el('div', totalOdds.toFixed(2), 'big'));
+  const b2 = el('div', '', 'sim-box'); b2.append(el('div', 'השקעה', 'label'), el('div', `${stake.toFixed(2)} ₪`, 'big'));
+  const b3 = el('div', '', 'sim-box'); b3.append(el('div', 'זכייה צפויה (3/3)', 'label'), el('div', `${payout.toFixed(2)} ₪`, 'big'));
+  box.append(b1, b2, b3);
+  $('trioSummary').append(box);
+}
+
+/* ==================== METHODS LAB ==================== */
+function renderMethods() {
+  const spec = METHOD_SPECS[$('methodType').value];
+  const stakeMode = $('stakeMode').value;
+  const stakeVal = Math.max(1, Number($('methodStake').value) || 10);
+  $('badgeMethods').textContent = methodLegs.length;
+
+  $('methodLegsContainer').replaceChildren();
+  if (!methodLegs.length) {
+    $('methodLegsContainer').append(el('div', 'השיטה ריקה. לחץ "תבנית: 3 עוגנים + 2 יחסים גבוהים" או הוסף משחקים ידנית.', 'empty'));
+  } else {
+    methodLegs.forEach((leg, idx) => {
+      const row = el('div', '', 'method-leg');
+      const nameInp = document.createElement('input');
+      nameInp.value = leg.name;
+      nameInp.placeholder = 'שם משחק / בחירה';
+      nameInp.onchange = () => { leg.name = nameInp.value; saveJson(STORE_METHOD, methodLegs); };
+
+      const oddsInp = document.createElement('input');
+      oddsInp.type = 'number'; oddsInp.step = '0.01'; oddsInp.min = '1.00';
+      oddsInp.className = 'odds-input';
+      oddsInp.value = Number(leg.odds).toFixed(2);
+      oddsInp.onchange = () => { leg.odds = Math.max(1, Number(oddsInp.value) || 1); saveJson(STORE_METHOD, methodLegs); renderMethods(); };
+
+      const stSel = document.createElement('select');
+      [['hit', '✅ פגע'], ['miss', '❌ נפל'], ['void', '⚪ בוטל (1.00)']].forEach(([v, t]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = t;
+        if (leg.status === v) o.selected = true;
+        stSel.append(o);
+      });
+      stSel.onchange = () => { leg.status = stSel.value; saveJson(STORE_METHOD, methodLegs); renderMethods(); };
+
+      const rmBtn = el('button', '✕', 'btn danger');
+      rmBtn.style.padding = '6px 10px';
+      rmBtn.onclick = () => { methodLegs.splice(idx, 1); saveJson(STORE_METHOD, methodLegs); renderMethods(); };
+
+      row.append(nameInp, oddsInp, stSel, rmBtn);
+      $('methodLegsContainer').append(row);
+    });
+  }
+
+  $('methodResults').replaceChildren();
+  const activeLegs = methodLegs.slice(0, spec.n);
+  if (activeLegs.length < spec.n) {
+    $('methodResults').append(el('div', `עבור שיטת ${spec.label} נדרשים ${spec.n} משחקים (כרגע יש ${activeLegs.length}).`, 'alert warn'));
+    return;
+  }
+
+  const combos = combinations(activeLegs, spec.k);
+  const perLineStake = stakeMode === 'per_line' ? stakeVal : stakeVal / combos.length;
+  const totalCost = perLineStake * combos.length;
+
+  let actualPayout = 0;
+  let maxPayout = 0;
+  let winningLines = 0;
+
+  for (const c of combos) {
+    const lineOdds = c.reduce((acc, l) => acc * (l.status === 'void' ? 1.0 : Number(l.odds)), 1);
+    maxPayout += perLineStake * lineOdds;
+    const isHit = c.every(l => l.status === 'hit' || l.status === 'void');
+    if (isHit) {
+      winningLines++;
+      actualPayout += perLineStake * lineOdds;
+    }
+  }
+
+  const grid = el('div', '', 'sim-grid');
+  const s1 = el('div', '', 'sim-box'); s1.append(el('div', `סה״כ טורים / צירופים (${spec.label})`, 'label'), el('div', combos.length, 'big'));
+  const s2 = el('div', '', 'sim-box'); s2.append(el('div', `עלות כוללת (${perLineStake.toFixed(2)} ₪ לטור)`, 'label'), el('div', `${totalCost.toFixed(2)} ₪`, 'big'));
+  const s3 = el('div', '', 'sim-box'); s3.append(el('div', `זכייה לפי סטטוס נוכחי (${winningLines} טורים)`, 'label'), el('div', `${actualPayout.toFixed(2)} ₪`, 'big'));
+  grid.append(s1, s2, s3);
+
+  const note = el('div', `זכייה מקסימלית (כל המשחקים פוגעים): ${maxPayout.toFixed(2)} ₪ | רווח נקי במצב נוכחי: ${(actualPayout - totalCost).toFixed(2)} ₪ | פטור ממס בווינר: עד 33,840 ₪ לטופס (הערה אינפורמטיבית בלבד).`, 'alert ok');
+  $('methodResults').append(grid, note);
+}
+
+/* ==================== SNAPSHOTS & LEARNING ==================== */
+function addSnapshot(a, type) {
+  const g = a.game;
+  const exists = snapshots.some(s => s.game_id === g.id && s.type === type && s.pick === a.pick);
+  if (exists) {
+    alert('המשחק כבר שמור כ-Snapshot למעקב.');
+    return;
+  }
+  snapshots.unshift({
+    snapshot_id: 'snap-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    created_at: new Date().toISOString(),
+    type,
+    game_id: g.id,
+    league: g.league,
+    sport: g.sport,
+    match: `${g.home} - ${g.away}`,
+    pick: a.pick,
+    odds: Number(a.odds.toFixed(2)),
+    prob: Number(a.prob.toFixed(3)),
+    ev: Number(a.ev.toFixed(3)),
+    status: 'pending',
+    result_hs: null,
+    result_as: null
+  });
+  saveJson(STORE_SNAPS, snapshots);
+  renderAll();
+}
+
+function settleSnapshotsAuto() {
+  const map = new Map(games.filter(g => !g.demo).map(g => [g.id, g]));
+  let settled = 0;
+  for (const s of snapshots) {
+    if (s.status !== 'pending') continue;
+    const g = map.get(s.game_id);
+    if (!g || g.hs === null || g.as === null) continue;
+    const actual = g.hs > g.as ? '1' : g.hs < g.as ? '2' : 'X';
+    s.status = s.pick === actual ? 'hit' : 'miss';
+    s.result_hs = g.hs;
+    s.result_as = g.as;
+    settled++;
+  }
+  saveJson(STORE_SNAPS, snapshots);
+  recomputeLeagueWeights();
+  renderAll();
+  alert(`נסגרו אוטומטית ${settled} המלצות מול תוצאות אמת.`);
+}
+
+function recomputeLeagueWeights() {
+  const map = {};
+  for (const s of snapshots) {
+    if (s.status === 'pending') continue;
+    if (!map[s.league]) map[s.league] = { league: s.league, sport: s.sport, total: 0, hits: 0, misses: 0, voids: 0 };
+    const st = map[s.league];
+    st.total++;
+    if (s.status === 'hit') st.hits++;
+    else if (s.status === 'miss') st.misses++;
+    else if (s.status === 'void') st.voids++;
+  }
+  const nextWeights = {};
+  Object.values(map).forEach(st => {
+    const graded = st.hits + st.misses;
+    const hr = graded ? st.hits / graded : 0.5;
+    // Clamped adaptive weight between 0.70 and 1.30
+    const weight = Math.max(0.7, Math.min(1.3, 1 + (hr - 0.5) * 0.6));
+    nextWeights[st.league] = { ...st, hitRate: hr, weight: Number(weight.toFixed(2)) };
+  });
+  leagueWeights = nextWeights;
+  saveJson(STORE_WEIGHTS, leagueWeights);
+}
+
+function renderLearning() {
+  const days = $('learnWindow').value;
+  const cutoff = days === 'all' ? 0 : Date.now() - Number(days) * 86400000;
+  const filtered = snapshots.filter(s => Date.parse(s.created_at) >= cutoff);
+  const graded = filtered.filter(s => s.status === 'hit' || s.status === 'miss');
+  const hits = graded.filter(s => s.status === 'hit').length;
+  const roiSum = graded.reduce((acc, s) => acc + (s.status === 'hit' ? s.odds - 1 : -1), 0);
+  const roi = graded.length ? (roiSum / graded.length) * 100 : 0;
+
+  $('badgeLearning').textContent = snapshots.length;
+  $('learnStats').replaceChildren(
+    (() => { const b = el('div', '', 'sim-box'); b.append(el('div', 'המלצות סגורות', 'label'), el('div', graded.length, 'big')); return b; })(),
+    (() => { const b = el('div', '', 'sim-box'); b.append(el('div', 'אחוז פגיעה', 'label'), el('div', graded.length ? `${Math.round(hits / graded.length * 100)}%` : '—', 'big')); return b; })(),
+    (() => { const b = el('div', '', 'sim-box'); b.append(el('div', 'ROI (תשואה משוערת)', 'label'), el('div', `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`, 'big')); return b; })()
+  );
+
+  $('weightsRows').replaceChildren();
+  const wVals = Object.values(leagueWeights);
+  if (!wVals.length) {
+    const tr = el('tr'); const td = el('td', 'אין עדיין תוצאות סגורות לחישוב משקלי למידה.'); td.colSpan = 8; td.className = 'empty'; tr.append(td);
+    $('weightsRows').append(tr);
+  } else {
+    wVals.forEach(w => {
+      const tr = el('tr');
+      [w.league, SPORTS[w.sport] || w.sport, w.total, w.hits, w.misses, w.voids, `${(w.hitRate * 100).toFixed(1)}%`, w.weight.toFixed(2)].forEach(v => tr.append(el('td', v)));
+      $('weightsRows').append(tr);
+    });
+  }
+
+  $('snapRows').replaceChildren();
+  if (!filtered.length) {
+    const tr = el('tr'); const td = el('td', 'אין עדיין Snapshots שמורים. לחץ "שמור Snapshot יומי" למעלה.', ''); td.colSpan = 7; td.style.textAlign = 'center'; tr.append(td);
+    $('snapRows').append(tr);
+  } else {
+    filtered.slice(0, 50).forEach(s => {
+      const tr = el('tr');
+      tr.append(el('td', fmtDateIL(s.created_at)), el('td', s.type), el('td', s.match), el('td', s.pick), el('td', s.odds.toFixed(2)));
+      const stTd = el('td');
+      stTd.append(el('span', s.status === 'hit' ? 'פגע' : s.status === 'miss' ? 'נפל' : s.status === 'void' ? 'בוטל' : 'ממתין',
+        s.status === 'hit' ? 'pill green' : s.status === 'miss' ? 'pill red' : s.status === 'void' ? 'pill blue' : 'pill amber'));
+      const actTd = el('td');
+      const sel = document.createElement('select');
+      [['pending', 'ממתין'], ['hit', 'פגע'], ['miss', 'נפל'], ['void', 'בוטל']].forEach(([v, t]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = t; if (s.status === v) o.selected = true; sel.append(o);
+      });
+      sel.onchange = () => { s.status = sel.value; saveJson(STORE_SNAPS, snapshots); recomputeLeagueWeights(); renderAll(); };
+      actTd.append(sel);
+      tr.append(stTd, actTd);
+      $('snapRows').append(tr);
+    });
+  }
+}
+
+/* ==================== ALL GAMES TABLE ==================== */
+function renderGamesTable() {
+  const q = $('gamesSearch').value.trim().toLowerCase();
+  const list = games
+    .filter(g => (`${g.home} ${g.away} ${g.league}`).toLowerCase().includes(q))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+
+  $('badgeGames').textContent = games.length;
+  $('gamesRows').replaceChildren();
+  if (!list.length) {
+    const tr = el('tr'); const td = el('td', 'אין משחקים במאגר. לחץ סנכרון מ-ESPN למעלה.'); td.colSpan = 6; td.className = 'empty'; tr.append(td);
+    $('gamesRows').append(tr);
+    return;
+  }
+  list.slice(0, 120).forEach(g => {
+    const tr = el('tr');
+    [fmtDateIL(g.date), SPORTS[g.sport], g.league, `${g.home} – ${g.away}`, g.hs === null ? 'טרם שוחק' : `${g.hs} : ${g.as}`, g.demo ? 'DEMO' : g.source]
+      .forEach(v => tr.append(el('td', v)));
+    $('gamesRows').append(tr);
+  });
+}
+
+function renderAll() {
+  renderKpis();
+  renderHotAndSingles();
+  renderTrio();
+  renderMethods();
+  renderLearning();
+  renderGamesTable();
+}
+
+/* ==================== NAVIGATION ==================== */
+document.querySelectorAll('#mainNav button').forEach(btn => {
+  btn.onclick = () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('main.content > section.panel').forEach(sec => {
+      sec.hidden = sec.id !== `tab-${tab}`;
+    });
+  };
+});
+
+/* ==================== ESPN AUTO-SYNC ==================== */
+async function syncEspn(history = false) {
+  if (syncBusy) return;
+  syncBusy = true;
+  $('btnSyncTop').disabled = true;
+  $('freshnessPill').textContent = 'מסנכרן...';
+  $('freshnessPill').className = 'pill amber';
+
+  const collected = [];
+  let ok = 0, fail = 0;
+  const dates = dateOffsetYMD(history ? -30 : -1) + '-' + dateOffsetYMD(history ? -2 : 2);
+
+  for (const [sport, code, leagueName] of FEEDS) {
+    try {
+      const url = `https://site.api.espn.com/apis/site/v2/sports/${sport}/${code}/scoreboard?dates=${dates}&limit=1000`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      const data = await res.json();
+      for (const ev of (data.events || [])) {
+        const comp = ev.competitions?.[0];
+        const h = comp?.competitors?.find(x => x.homeAway === 'home');
+        const a = comp?.competitors?.find(x => x.homeAway === 'away');
+        const st = comp?.status?.type || ev.status?.type || {};
+        if (!h || !a || !ev.id || !ev.date) continue;
+        if (/cancel|postpon|abandon|suspend/i.test(st.name || '')) continue;
+        const finished = st.completed === true && st.state === 'post';
+        collected.push({
+          id: `espn:${code}:${ev.id}`,
+          sport: sport === 'soccer' ? 'football' : 'basketball',
+          date: ev.date,
+          home: h.team?.displayName || '',
+          away: a.team?.displayName || '',
+          league: leagueName,
+          source: 'ESPN (ניסיוני)',
+          hs: finished ? Number(h.score) : null,
+          as: finished ? Number(a.score) : null,
+          demo: false
+        });
+      }
+      ok++;
+    } catch (e) {
+      fail++;
+    }
+  }
+
+  if (collected.length) {
+    games = mergeGames(games, collected);
+    saveJson(STORE_GAMES, games);
+    localStorage.setItem(STORE_LAST_SYNC, new Date().toISOString());
+  }
+  syncBusy = false;
+  $('btnSyncTop').disabled = false;
+  renderAll();
+  $('cloudStatus').textContent = `סנכרון ESPN הושלם: ${ok} מקורות הצליחו, ${fail} נכשלו, ${collected.length} רשומות התקבלו.`;
+}
+
+/* ==================== GOOGLE SHEETS CLOUD SYNC ==================== */
+async function cloudCall(action, payload = {}) {
+  const endpoint = $('cloudEndpoint').value.trim();
+  const key = $('cloudKey').value.trim();
+  if (!endpoint) throw Error('חסרה כתובת Endpoint');
+  if (!key) throw Error('יש להזין מפתח גישה (API_KEY)');
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ action, key, ...payload }),
+    redirect: 'follow',
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!res.ok) throw Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!data.ok) throw Error(data.error || 'שגיאת שרת');
+  return data;
+}
+
+$('btnCloudHealth').onclick = async () => {
+  $('cloudStatus').textContent = 'בודק חיבור...';
+  try {
+    const r = await cloudCall('health');
+    $('cloudStatus').textContent = `✅ חיבור מאומת! ${r.games} משחקים בגיליון Google Sheets.`;
+  } catch (e) { $('cloudStatus').textContent = '❌ שגיאת חיבור: ' + e.message; }
+};
+
+$('btnCloudPull').onclick = async () => {
+  $('cloudStatus').textContent = 'קורא מהענן...';
+  try {
+    const r = await cloudCall('getGames');
+    games = mergeGames(games, r.games || []);
+    saveJson(STORE_GAMES, games);
+    renderAll();
+    $('cloudStatus').textContent = `✅ נקראו ${(r.games || []).length} משחקים מהענן.`;
+  } catch (e) { $('cloudStatus').textContent = '❌ שגיאה: ' + e.message; }
+};
+
+$('btnCloudPush').onclick = async () => {
+  const real = games.filter(g => !g.demo);
+  if (!real.length) return alert('אין משחקים אמיתיים לשמירה.');
+  $('cloudStatus').textContent = 'שומר משחקים לענן...';
+  try {
+    let ins = 0, upd = 0;
+    for (let i = 0; i < real.length; i += 400) {
+      const r = await cloudCall('saveGames', { games: real.slice(i, i + 400) });
+      ins += r.inserted || 0; upd += r.updated || 0;
+    }
+    $('cloudStatus').textContent = `✅ נשמר בהצלחה לענן: ${ins} נוספו, ${upd} עודכנו.`;
+  } catch (e) { $('cloudStatus').textContent = '❌ שגיאה: ' + e.message; }
+};
+
+$('btnCloudPushSnaps').onclick = async () => {
+  if (!snapshots.length) return alert('אין Snapshots לשמירה.');
+  $('cloudStatus').textContent = 'שומר Snapshots לענן...';
+  try {
+    const r = await cloudCall('saveSnapshots', { snapshots });
+    $('cloudStatus').textContent = `✅ נשמרו ${r.saved} רשומות Snapshot לענן.`;
+  } catch (e) { $('cloudStatus').textContent = '❌ שגיאה: ' + e.message; }
+};
+
+/* ==================== EVENTS ==================== */
+$('btnSyncTop').onclick = () => syncEspn(false);
+$('btnSyncHistory').onclick = () => syncEspn(true);
+$('dayFilter').onchange = renderAll;
+$('sportFilter').onchange = renderAll;
+$('trioStake').oninput = renderTrio;
+$('btnAutoTrio').onclick = renderTrio;
+$('gamesSearch').oninput = renderGamesTable;
+$('learnWindow').onchange = renderLearning;
+$('btnSettleNow').onclick = settleSnapshotsAuto;
+$('btnRollbackWeights').onclick = () => {
+  leagueWeights = {};
+  saveJson(STORE_WEIGHTS, leagueWeights);
+  renderAll();
+  alert('משקלי הליגות אופסו לברירת המחדל (1.00).');
+};
+
+$('btnSnapshotTop').onclick = () => {
+  const list = getFilteredUpcoming().slice(0, 10);
+  if (!list.length) return alert('אין משחקים לשמירה.');
+  addSnapshot(list[0], 'hot');
+  list.forEach(a => addSnapshot(a, 'single'));
+};
+
+$('methodType').onchange = renderMethods;
+$('stakeMode').onchange = renderMethods;
+$('methodStake').oninput = renderMethods;
+$('btnAddMethodLeg').onclick = () => {
+  methodLegs.push({ name: 'משחק חדש', odds: 1.85, status: 'hit' });
+  saveJson(STORE_METHOD, methodLegs);
+  renderMethods();
+};
+$('btnClearMethod').onclick = () => {
+  methodLegs = [];
+  saveJson(STORE_METHOD, methodLegs);
+  renderMethods();
+};
+$('btnBuildAnchors').onclick = () => {
+  const list = getFilteredUpcoming();
+  const anchors = list.filter(a => a.odds <= 1.75).slice(0, 3);
+  const highs = list.filter(a => a.odds > 1.75).slice(0, 2);
+  const combined = [...anchors, ...highs];
+  if (combined.length >= 5) {
+    methodLegs = combined.slice(0, 5).map(a => ({ name: `${a.game.home} - ${a.game.away} (${a.pick})`, odds: a.odds, status: 'hit' }));
+  } else {
+    methodLegs = [
+      { name: 'עוגן 1 (דוגמה)', odds: 1.35, status: 'hit' },
+      { name: 'עוגן 2 (דוגמה)', odds: 1.45, status: 'hit' },
+      { name: 'עוגן 3 (דוגמה)', odds: 1.55, status: 'hit' },
+      { name: 'יחס גבוה 1 (דוגמה)', odds: 2.40, status: 'hit' },
+      { name: 'יחס גבוה 2 (דוגמה)', odds: 2.85, status: 'hit' }
+    ];
+  }
+  saveJson(STORE_METHOD, methodLegs);
+  renderMethods();
+};
+
+$('btnLoadDemo').onclick = () => {
+  const demo = [
+    { id: 'demo-1', sport: 'football', date: new Date(Date.now() + 3600000 * 4).toISOString(), home: 'מכבי תל אביב', away: 'הפועל באר שבע', league: 'דוגמה (Demo)', source: 'סינתטי', hs: null, as: null, demo: true },
+    { id: 'demo-2', sport: 'basketball', date: new Date(Date.now() - 86400000 * 2).toISOString(), home: 'מכבי ת״א סל', away: 'הפועל ירושלים', league: 'דוגמה (Demo)', source: 'סינתטי', hs: 89, as: 82, demo: true }
+  ];
+  games = mergeGames(games, demo);
+  saveJson(STORE_GAMES, games);
+  renderAll();
+};
+$('btnClearDemo').onclick = () => {
+  games = games.filter(g => !g.demo);
+  saveJson(STORE_GAMES, games);
+  renderAll();
+};
+
+$('jsonFile').onchange = async () => {
+  try { $('jsonRaw').value = await $('jsonFile').files[0].text(); } catch (e) { $('importMsg').textContent = e.message; }
+};
+$('btnImportJson').onclick = () => {
+  try {
+    const arr = JSON.parse($('jsonRaw').value);
+    if (!Array.isArray(arr)) throw Error('נדרש מערך JSON');
+    games = mergeGames(games, arr);
+    saveJson(STORE_GAMES, games);
+    renderAll();
+    $('importMsg').textContent = `✅ ייבוא הצליח (${arr.length} רשומות).`;
+  } catch (e) { $('importMsg').textContent = '❌ ייבוא נכשל: ' + e.message; }
+};
+$('btnExportJson').onclick = () => {
+  const blob = new Blob([JSON.stringify({ games, snapshots, leagueWeights }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'winner-lab-backup.json'; a.click();
+};
+$('btnExportCsv').onclick = () => {
+  const keys = ['id', 'sport', 'date', 'home', 'away', 'league', 'source', 'hs', 'as', 'demo'];
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = [keys, ...games.filter(g => !g.demo).map(g => keys.map(k => g[k]))].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' })); a.download = 'winner-games.csv'; a.click();
+};
+
+renderAll();
+if (!new URLSearchParams(location.search).has('test')) {
+  syncEspn(false);
+}
+</script>
 </body>
 </html>
