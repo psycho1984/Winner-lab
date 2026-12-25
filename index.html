@@ -135,6 +135,7 @@
         <option value="1">מחר</option>
         <option value="2">מחרתיים</option>
         <option value="-1">אתמול</option>
+        <option value="all">כל התאריכים</option>
       </select>
       <select id="country"><option value="all">כל המדינות</option></select>
       <select id="league"><option value="all">כל הליגות</option></select>
@@ -327,8 +328,8 @@ function render() {
   $('accuracy').textContent = settled.length ? ((hits / settled.length) * 100).toFixed(1) + '%' : '—';
 
   const upcoming = today.filter(g => Date.parse(g.date) > Date.now() && !done(g));
-  const featured = upcoming[0] || today[0];
-  $('feature').textContent = featured ? `${featured.home} — ${featured.away} · ${featured.league} | ${time(featured)}` : 'אין משחק זמין כרגע';
+  const featured = upcoming[0] || today[0] || games.filter(g => !done(g))[0] || games[0];
+  $('feature').textContent = featured ? `${featured.home} — ${featured.away} · ${featured.league} | ${dayIL(featured.date)} ${time(featured)}` : 'אין משחק זמין כרגע';
 
   const revBox = $('reviews');
   revBox.replaceChildren();
@@ -353,7 +354,7 @@ function render() {
       revBox.append(card);
     }
   } else {
-    revBox.append(el('p', 'אין תחזיות נעולות או משחקים עתידיים כרגע', 'muted'));
+    revBox.append(el('p', 'אין תחזיות נעולות או משחקים עתידיים היום', 'muted'));
   }
 
   const sumBox = $('summaryBox');
@@ -373,11 +374,12 @@ function render() {
   leagueSel.replaceChildren(new Option('כל הליגות', 'all'), ...leagues.map(l => new Option(l, l)));
   leagueSel.value = leagues.includes(prevLeague) ? prevLeague : 'all';
 
+  const dayVal = $('day').value;
   const q = ($('searchTeam').value || '').trim().toLowerCase();
   const filtered = games.filter(g =>
     (countrySel.value === 'all' || g.country === countrySel.value) &&
     (leagueSel.value === 'all' || g.league === leagueSel.value) &&
-    dayIL(g.date) === offset(Number($('day').value)) &&
+    (dayVal === 'all' || dayIL(g.date) === offset(Number(dayVal))) &&
     ($('sport').value === 'all' || ($('sport').value === 'israel' ? il(g) : g.sport === $('sport').value)) &&
     (!q || `${g.home} ${g.away} ${g.league} ${g.country || ''} ${g.winner_event_id || ''}`.toLowerCase().includes(q))
   );
